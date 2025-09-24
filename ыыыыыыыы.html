@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <title>С Днём Рождения, Камилка!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    /* Общие стили */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1e1b4b, #3e3a72);
+      font-family: 'Comic Sans MS', cursive;
+      color: #fff;
+      text-align: center;
+    }
+
+    /* Анимации */
+    @keyframes gradientText   { 0%{background-position:0% 50%}100%{background-position:100% 50%} }
+    @keyframes fadeIn         { to{opacity:1} }
+    @keyframes pulse          { 0%,100%{transform:scale(1)}50%{transform:scale(1.1)} }
+    @keyframes pulseGlow      { 0%{text-shadow:0 0 8px rgba(255,255,255,0.6)}50%{text-shadow:0 0 16px rgba(255,255,255,1)}100%{text-shadow:0 0 8px rgba(255,255,255,0.6)} }
+    @keyframes greetIn        { to{opacity:1; transform:scale(1)} }
+    @keyframes floatUp        { to{opacity:1; transform:translateY(0)} }
+    @keyframes flicker        { from{transform:translateX(-50%) scale(1); opacity:1} to{transform:translateX(-50%) scale(1.2); opacity:0.8} }
+    @keyframes burst          { 0%{opacity:1;transform:translate(-50%,-50%) scale(0.6)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1.2)} }
+    @keyframes fullBurst      { 0%{opacity:1;transform:translate(-50%,-50%) scale(0.6)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1.2)} }
+    @keyframes rise           { to{transform:translateY(-120vh); opacity:0} }
+    @keyframes fallHearts     { to{transform:translateY(110vh)} }
+    @keyframes driftSpark     { to{transform:translate(30px,-50px); opacity:0} }
+    @keyframes shoot          { to{transform:translateY(-80vh); opacity:0} }
+    @keyframes fall           { to{transform:translateY(110vh) rotate(360deg); opacity:0} }
+
+    /* Подсказка */
+    #hint {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      opacity: 0;
+      background: linear-gradient(90deg,#ff66cc,#ffcc00,#66ff66,#66ccff);
+      background-size:400% 100%;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation: gradientText 5s linear infinite, fadeIn 1s ease forwards;
+    }
+
+    /* Торт */
+    #cake {
+      position: relative;
+      width: 260px;
+      height: 200px;
+      margin: 120px auto;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: floatUp 1.5s ease-out forwards;
+    }
+    .plate { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 300px; height: 25px; background: #ccc; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+    .layer { position: absolute; width: 100%; border-radius: 20px; }
+    .layer.bottom { bottom: 0; height: 80px; background: #ff9aa2; box-shadow: inset 0 -10px #d16d77; }
+    .layer.middle { bottom: 80px; height: 60px; background: #ffeecc; box-shadow: inset 0 -6px #ddbb99; }
+    .layer.top    { bottom: 140px; height: 60px; background: #ccf2ff; box-shadow: inset 0 -6px #99ddee; }
+    .drip {
+      position: absolute;
+      top: -12px;
+      width: 100%;
+      height: 24px;
+      background: #ff66cc;
+      border-radius: 20px;
+      box-shadow: inset 0 -4px #cc3399;
+    }
+    .sprinkle {
+      position: absolute;
+      top: 5px; left: 10px;
+      width: 100%; height: 10px;
+      background-image:
+        radial-gradient(#fff 2px,transparent 2px),
+        radial-gradient(#ffcc00 2px,transparent 2px),
+        radial-gradient(#66ff66 2px,transparent 2px),
+        radial-gradient(#66ccff 2px,transparent 2px);
+      background-size:12px 12px;
+      background-repeat:repeat;
+    }
+    .fruit {
+      position: absolute;
+      top: -20px;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+    }
+    .strawberry { left: 40px; background: radial-gradient(circle at 30% 30%,#ff4d4d,#cc0000); }
+    .cherry     { right: 40px; background: radial-gradient(circle at 30% 30%,#ff3333,#990000); }
+
+    /* Свечи */
+    .candle {
+      position: absolute;
+      bottom: 100%;
+      width: 12px; height: 48px;
+      background: #fff;
+      border-radius: 4px;
+    }
+    .candle1 { left: 40px; }
+    .candle2 { left: 114px; }
+    .candle3 { left: 188px; }
+    .flame {
+      position: absolute;
+      top: -18px; left: 50%;
+      transform: translateX(-50%);
+      width:16px; height:22px;
+      border-radius:50%;
+      background: radial-gradient(circle at 50% 40%,#ffff66 38%,#ff9900 72%,transparent);
+      filter: drop-shadow(0 0 6px #ffd166);
+      animation: flicker 0.3s infinite alternate;
+      cursor: pointer;
+    }
+
+    /* Главные тексты */
+    #greeting {
+      margin-top: 40px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      opacity: 0;
+      transform: scale(0.8);
+      background: linear-gradient(90deg,#ff66cc,#ffcc00,#66ff66,#66ccff);
+      background-size:400% 100%;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    #nameLabel {
+      margin-top: 20px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      opacity: 0;
+      transform: scale(0.8);
+      background: linear-gradient(90deg,#ffcc00,#ff66cc,#66ccff);
+      background-size:400% 100%;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow: 0 0 8px rgba(255,255,255,0.6);
+    }
+    #wishText {
+      margin-top: 15px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      opacity: 0;
+      transform: scale(0.8);
+      background: linear-gradient(90deg,#66ccff,#ff66cc,#ffcc00,#66ff66);
+      background-size:400% 100%;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow: 0 0 6px rgba(255,255,255,0.6);
+    }
+
+    /* Слои эффектов */
+    #burstLayer, #balloonLayer, #heartBgLayer, #sparkBgLayer, #fireworkLayer, #confettiFallLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .confetti       { position: absolute; width: 8px; height: 12px; border-radius: 2px; background: hsl(var(--h),100%,65%); opacity: 0; animation: burst 1.4s ease-out forwards; }
+    .heartBurst     { position: absolute; font-size: 20px; color: #ff3366; text-shadow: 0 0 6px rgba(255,51,102,0.6); opacity: 0; animation: fullBurst 1.5s ease-out forwards; }
+    .balloon        { position: absolute; bottom: -120px; border-radius: 0 50% 50% 50%; opacity: 0.9; filter: brightness(1.4); box-shadow: 0 0 10px rgba(255,255,255,0.7); animation: rise 6s ease-in forwards; }
+    .bg-heart       { position: absolute; top: -30px; font-size: 16px; color: rgba(255,51,102,0.7); text-shadow: 0 0 4px rgba(255,51,102,0.6); animation: fallHearts 4s linear forwards; }
+    .spark          { position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; filter: brightness(1.5) drop-shadow(0 0 6px #fff); opacity: 0.8; animation: driftSpark 2s linear forwards; }
+    .firework       { position: absolute; bottom: 0; width: 4px; height: 20px; background: #fff; animation: shoot 1s ease-out forwards; }
+    .fallConfetti   { position: absolute; width: 10px; height: 14px; border-radius: 2px; background: hsl(var(--h),100%,65%); top: -20px; animation: fall 5s linear forwards; }
+  </style>
+</head>
+<body>
+  <div id="hint">Загадай желание и задуй свечи</div>
+
+  <div id="cake">
+    <div class="plate"></div>
+    <div class="layer bottom"></div>
+    <div class="layer middle"></div>
+    <div class="layer top">
+      <div class="drip"></div>
+      <div class="sprinkle"></div>
+      <div class="fruit strawberry"></div>
+      <div class="fruit cherry"></div>
+    </div>
+    <div class="candle candle1"><div class="flame"></div></div>
+    <div class="candle candle2"><div class="flame"></div></div>
+    <div class="candle candle3"><div class="flame"></div></div>
+  </div>
+
+  <div id="greeting">С Днём Рождения!</div>
+  <div id="nameLabel">Юристочка 👑</div>
+  <div id="wishText">
+    Камилка, с днём рождения тебя, пусть сбудутся все твои мечты
+    и чтобы все в жизни было хорошо, ну побольше денежек и любви,
+    оставайся такой же доброй и красивой❤️❤️❤️
+  </div>
+
+  <div id="burstLayer"></div>
+  <div id="balloonLayer"></div>
+  <div id="heartBgLayer"></div>
+  <div id="sparkBgLayer"></div>
+  <div id="fireworkLayer"></div>
+  <div id="confettiFallLayer"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.flame').forEach(f => {
+        ['click','touchstart'].forEach(evt => {
+          f.addEventListener(evt, () => {
+            f.remove();
+            if (!document.querySelector('.flame')) blowOut();
+          }, { once:true });
+        });
+      });
+      setInterval(spawnBalloons, 1500);
+      setInterval(spawnBgHearts, 2000);
+      setInterval(spawnBgSparks, 600);
+      setInterval(spawnFallConfetti, 500);
+      setInterval(spawnFirework, 1500);
+    });
+
+    function blowOut() {
+      document.getElementById('cake').style.display   = 'none';
+      document.getElementById('hint').style.display   = 'none';
+
+      const greet  = document.getElementById('greeting');
+      const nameL  = document.getElementById('nameLabel');
+      const wish   = document.getElementById('wishText');
+
+      greet.style.animation = 'gradientText 6s linear infinite, greetIn 0.8s ease-out forwards';
+      nameL.style.animation = 'gradientText 5s linear infinite, pulseGlow 2s ease-in-out infinite, fadeIn 0.8s ease forwards 0.5s';
+      wish.style.animation  = 'gradientText 6s linear infinite, pulseGlow 2s ease-in-out infinite, fadeIn 1s ease forwards 1s';
+
+      triggerBurst();
+      explodeHeartsFullScreen();
+    }
+
+    /* Эффекты */
+    function triggerBurst() {
+      const layer = document.getElementById('burstLayer');
+      const rect  = document.getElementById('cake').getBoundingClientRect();
+      const cx    = rect.left + rect.width/2;
+      const cy    = rect.top  + rect.height/2;
+      for (let i=0; i<100; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        const angle = Math.random()*2*Math.PI;
+        const dist  = 120 + Math.random()*200;
+        c.style.setProperty('--x', Math.cos(angle)*dist + 'px');
+        c.style.setProperty('--y', Math.sin(angle)*dist + 'px');
+        c.style.setProperty('--r', Math.random()*360 + 'deg');
+        c.style.setProperty('--h', Math.floor(Math.random()*360));
+        c.style.left = cx + 'px';
+        c.style.top  = cy + 'px';
+        layer.appendChild(c);
+        setTimeout(()=>c.remove(), 1600);
+      }
+    }
+
+    function explodeHeartsFullScreen() {
+      const layer = document.getElementById('burstLayer');
+      const cx    = window.innerWidth/2;
+      const cy    = window.innerHeight/2;
+      const maxD  = Math.hypot(cx, cy);
+      for (let i=0; i<200; i++) {
+        const h = document.createElement('div');
+        h.className = 'heartBurst';
+        h.textContent = '❤';
+        const angle = Math.random()*2*Math.PI;
+        const dist  = Math.random()*maxD;
+        h.style.setProperty('--x', Math.cos(angle)*dist + 'px');
+        h.style.setProperty('--y', Math.sin(angle)*dist + 'px');
+        h.style.setProperty('--r', Math.random()*360 + 'deg');
+        h.style.left = cx + 'px';
+        h.style.top  = cy + 'px';
+        layer.appendChild(h);
+        setTimeout(()=>h.remove(), 1600);
+      }
+    }
+
+    function spawnBalloons() {
+      const layer = document.getElementById('balloonLayer');
+      for (let i=0; i<3; i++) {
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        const size = 20 + Math.random()*20;
+        const hue  = Math.random()*360;
+        b.style.width  = size + 'px';
+        b.style.height = size*1.3 + 'px';
+        b.style.background = `radial-gradient(circle at 30% 30%, hsl(${hue},90%,85%), hsl(${hue},90%,65%))`;
+        b.style.left = Math.random()*100 + 'vw';
+        layer.appendChild(b);
+        setTimeout(()=>b.remove(), 8000);
+      }
+    }
+
+    function spawnBgHearts() {
+      const layer = document.getElementById('heartBgLayer');
+      const h = document.createElement('div');
+      h.className = 'bg-heart';
+      h.textContent = '❤';
+      h.style.left = Math.random()*100 + 'vw';
+      layer.appendChild(h);
+      setTimeout(()=>h.remove(), 7000);
+    }
+
+    function spawnBgSparks() {
+      const layer = document.getElementById('sparkBgLayer');
+      for (let i=0; i<5; i++) {
+        const s = document.createElement('div');
+        s.className = 'spark';
+        s.style.left = Math.random()*100 + 'vw';
+        s.style.top  = Math.random()*100 + 'vh';
+        layer.appendChild(s);
+        setTimeout(()=>s.remove(), 2000);
+      }
+    }
+
+    function spawnFallConfetti() {
+      const layer = document.getElementById('confettiFallLayer');
+      const c = document.createElement('div');
+      c.className = 'fallConfetti';
+      c.style.left = Math.random()*100 + 'vw';
+      c.style.setProperty('--h', Math.floor(Math.random()*360));
+      layer.appendChild(c);
+      setTimeout(()=>c.remove(), 6000);
+    }
+
+    function spawnFirework() {
+      const layer = document.getElementById('fireworkLayer');
+      const f = document.createElement('div');
+      f.className = 'firework';
+      f.style.left = Math.random()*100 + 'vw';
+      f.style.background = `hsl(${Math.random()*360},100%,70%)`;
+      layer.appendChild(f);
+      setTimeout(()=>f.remove(), 1200);
+    }
+  </script>
+</body>
+</html>
